@@ -6,19 +6,76 @@
   <title>checkmate.rb</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/board.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500;700&display=swap">
   <style>
     :root {
       --board-size: min(560px, 92vw, 70vh);
-      --bg: #15161b;
-      --panel: #1b1d24;
-      --panel-2: #23252e;
-      --border: #2e313b;
-      --text: #ecebee;
-      --text-muted: #8b8f9a;
-      --accent: #d7a552;
-      --accent-contrast: #1a1305;
-      --accent-hover: #e3b566;
-      --danger: #ef5350;
+
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --surface-10: #e4e4e4;
+      --surface-20: #f7f7f7;
+      --surface-30: #fff;
+      --border: #ebebeb;
+      --border-strong: #d6d6d6;
+      --text: #333;
+      --text-secondary: #5c5c5c;
+      --text-tertiary: #7a7a7a;
+      --link: #5e00ff;
+
+      --primary: #5e00ff;
+      --primary-hover: #5600eb;
+      --primary-pressed: #4e00d7;
+      --primary-shadow: #6041ba33;
+      --primary-text: #fff;
+
+      --secondary: #ebedff;
+      --secondary-hover: #c5c8ff;
+      --secondary-pressed: #b3b5ff;
+      --secondary-text: #4e00d7;
+
+      --input-bg: #f9f9f9;
+      --input-border: #d6d6d6;
+
+      --purple-soft: #d8daff;
+      --success: #0fcc71;
+      --danger: #ed5030;
+      --danger-soft: #ff765b;
+
+      --radius-card: 20px;
+      --radius-control: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --surface-10: #111;
+        --surface-20: #222;
+        --surface-30: #313131;
+        --border: #333;
+        --border-strong: #474747;
+        --text: #fff;
+        --text-secondary: #c4c4c4;
+        --text-tertiary: #999;
+        --link: #8178ff;
+
+        --primary: #6741ff;
+        --primary-hover: #735fff;
+        --primary-pressed: #5e00ff;
+
+        --secondary: #333;
+        --secondary-hover: #474747;
+        --secondary-pressed: #333;
+        --secondary-text: #ebedff;
+
+        --input-bg: #222;
+        --input-border: #5c5c5c;
+
+        --purple-soft: #37009e;
+        --danger-soft: #ff937f;
+      }
     }
 
     * { box-sizing: border-box; }
@@ -27,48 +84,76 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       min-height: 100vh;
       margin: 0;
-      padding: 32px 16px;
-      background: var(--bg);
+      padding: 40px 16px 32px;
+      background: var(--surface-10);
       color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.4rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      text-align: center;
     }
 
     h1 span {
-      color: var(--text-muted);
+      display: block;
+      margin-top: 8px;
+      font-size: 1.05rem;
       font-weight: 400;
+      letter-spacing: 0;
+      color: var(--text-secondary);
     }
 
     #status {
-      min-height: 1.4em;
-      font-size: 1rem;
-      color: #ccc;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--surface-30);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    #status {
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     #status.check {
-      color: #ff6b6b;
+      animation: status-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    @keyframes status-pop {
+      from { transform: scale(0.85); }
+    }
+
+    #status.check {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
       font-weight: 600;
     }
 
     #status.loading::before {
       content: '';
       display: inline-block;
-      width: 0.8em;
-      height: 0.8em;
-      margin-right: 0.5em;
-      border: 2px solid var(--text-muted);
-      border-top-color: var(--accent);
+      width: 0.85em;
+      height: 0.85em;
+      margin-right: 0.55em;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--primary);
       border-radius: 50%;
-      vertical-align: -0.1em;
       animation: spin 0.7s linear infinite;
     }
 
@@ -77,9 +162,9 @@
     }
 
     .panel {
-      background: var(--panel);
+      background: var(--surface-30);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-card);
     }
 
     .clocks {
@@ -94,105 +179,131 @@
     .clock {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid #333;
-      background: #222;
-      color: #999;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--surface-30);
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .clock-label {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 500;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
     }
 
     .clock-time {
-      font-size: 1.1rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .clock.active {
-      border-color: #4caf82;
-      background: #1d2e26;
-      color: #eee;
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--primary-text);
+      box-shadow: 0 6px 2.5px var(--primary-shadow);
     }
 
     .clock.low {
-      border-color: #e05555;
-      background: #2e1d1d;
-      color: #ff8080;
+      border-color: var(--danger);
+      background: var(--danger);
+      color: #fff;
       animation: pulse 1s ease-in-out infinite;
     }
 
     @keyframes pulse {
-      50% { opacity: 0.55; }
+      50% { opacity: 0.6; }
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
+      gap: 12px 16px;
       align-items: center;
-      padding: 12px 18px;
+      padding: 14px 18px;
     }
 
     button, select {
       font: inherit;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
+      font-weight: 500;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-control);
+      border: 0;
+      background: var(--secondary);
+      color: var(--secondary-text);
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
     }
 
     button:hover, select:hover {
-      background: #2b2e38;
-      border-color: #3a3e4a;
+      background: var(--secondary-hover);
     }
 
     button:active {
-      transform: translateY(1px);
+      background: var(--secondary-pressed);
+      transform: translateY(2px);
     }
 
-    button:disabled {
+    button:disabled, select:disabled {
       opacity: 0.45;
       cursor: not-allowed;
       transform: none;
     }
 
     button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-contrast);
-      font-weight: 600;
+      padding: 0 32px;
+      background: var(--primary);
+      color: var(--primary-text);
+      box-shadow: 0 6px 2.5px var(--primary-shadow);
     }
 
     button.primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 3px var(--primary-shadow);
+    }
+
+    button.primary:active {
+      background: var(--primary-pressed);
+      box-shadow: 0 2px 1px var(--primary-shadow);
+    }
+
+    select {
+      padding: 0 36px 0 14px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7a7a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
+      color: var(--text);
+      appearance: none;
+    }
+
+    select:hover {
+      background-color: var(--input-bg);
+      border-color: var(--primary);
     }
 
     button:focus-visible, select:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
       outline-offset: 2px;
     }
 
     input[type="checkbox"] {
-      accent-color: var(--accent);
-      width: 15px;
-      height: 15px;
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
     }
 
     .controls label {
       display: flex;
       align-items: center;
-      gap: 6px;
-      color: var(--text-muted);
+      gap: 8px;
+      color: var(--text-secondary);
       font-size: 0.9rem;
     }
 
@@ -209,25 +320,63 @@
       gap: 16px;
     }
 
+    /* Squares are absolutely positioned, so padding can't inset them: draw
+       the white card around the board as a ring instead. */
+    #board {
+      margin: 11px;
+      box-shadow:
+        0 0 0 10px var(--surface-30),
+        0 0 0 11px var(--border),
+        0 0 90px rgba(94, 0, 255, 0.35);
+    }
+
+    /* Page entrance: each block fades up into place, one after another. */
+    body > * {
+      animation: enter 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    body > :nth-child(2) { animation-delay: 60ms; }
+    body > :nth-child(3) { animation-delay: 120ms; }
+    body > :nth-child(4) { animation-delay: 180ms; }
+    body > :nth-child(5) { animation-delay: 240ms; }
+    body > :nth-child(6) { animation-delay: 300ms; }
+    body > :nth-child(7) { animation-delay: 360ms; }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+    }
+
+    /* Top-level blocks replay their entrance when un-hidden; the AI debug
+       panel sits inside .play-area, so it needs its own. */
     .ai-debug {
-      flex: 0 0 240px;
-      width: 240px;
-      max-height: var(--board-size);
+      animation: enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0s !important;
+      }
+    }
+
+    .ai-debug {
+      flex: 0 0 250px;
+      width: 250px;
+      max-height: calc(var(--board-size) + 22px);
       margin: 0;
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid #333;
-      background: #161616;
-      color: #9fd39f;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 16px 18px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      background: var(--surface-30);
+      color: var(--text);
+      font-family: var(--font-mono);
       font-size: 0.78rem;
-      line-height: 1.5;
+      line-height: 1.6;
       white-space: pre-wrap;
       overflow-y: auto;
     }
 
     .ai-debug.placeholder {
-      color: #666;
+      color: var(--text-tertiary);
       font-style: italic;
     }
 
@@ -238,7 +387,7 @@
       }
 
       .ai-debug {
-        width: var(--board-size);
+        width: calc(var(--board-size) + 22px);
         max-height: none;
       }
     }
@@ -249,7 +398,7 @@
       justify-content: center;
       align-items: center;
       gap: 10px;
-      padding: 12px 18px;
+      padding: 14px 18px;
     }
 
     .multiplayer[hidden] {
@@ -258,15 +407,22 @@
 
     .multiplayer input {
       font: inherit;
-      width: 6em;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      font-family: var(--font-mono);
+      font-weight: 500;
+      width: 7em;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
       color: var(--text);
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.15em;
       text-align: center;
+    }
+
+    .multiplayer input::placeholder {
+      color: var(--text-tertiary);
     }
 
     .join-error {
@@ -277,56 +433,46 @@
     }
 
     #room-info {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
       font-size: 0.9rem;
-      color: #ccc;
-    }
-
-    #room-info[hidden] {
-      display: none;
+      color: var(--text-secondary);
     }
 
     #room-code-display {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: var(--font-mono);
+      font-weight: 700;
       font-size: 1.1rem;
-      letter-spacing: 0.15em;
-      color: #eee;
-      padding: 2px 8px;
-      border: 1px dashed #555;
-      border-radius: 4px;
+      letter-spacing: 0.18em;
+      color: var(--secondary-text);
+      padding: 4px 10px;
+      border: 1.5px dashed var(--secondary-pressed);
+      border-radius: 10px;
+      background: var(--secondary);
     }
 
     .note {
-      max-width: var(--board-size);
-      margin-top: 4px;
-      padding-top: 16px;
-      border-top: 1px solid #2a2a2a;
-      font-size: 0.8rem;
-      letter-spacing: 0.02em;
-      color: #666;
+      max-width: calc(var(--board-size) + 22px);
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--text-tertiary);
       text-align: center;
     }
 
     .note a {
-      color: #999;
+      color: var(--link);
+      font-weight: 500;
       text-decoration: none;
-      border-bottom: 1px solid #444;
-      transition: color 0.15s ease, border-color 0.15s ease;
+      border-bottom: 1px dashed currentColor;
+      transition: opacity 0.15s ease;
     }
 
     .note a:hover,
     .note a:focus-visible {
-      color: #eee;
-      border-color: #999;
+      opacity: 0.75;
     }
   </style>
 </head>
 <body>
-  <h1>checkmate.rb <span id="mode-subtitle">— chess vs AI</span></h1>
+  <h1>checkmate.rb <span id="mode-subtitle">Chess vs AI</span></h1>
   <div id="status" class="loading" aria-live="polite" aria-atomic="true">Loading…</div>
 
   <div class="clocks" id="clocks" hidden>
@@ -441,7 +587,7 @@
     function setMode(newMode) {
       mode = newMode;
       const inRoom = newMode === 'room';
-      modeSubtitleEl.textContent = inRoom ? '— 1v1 with a friend' : '— chess vs AI';
+      modeSubtitleEl.textContent = inRoom ? '1v1 with a friend' : 'Chess vs AI';
       aiOnlyEls.forEach(el => { el.hidden = inRoom; });
       if (inRoom) {
         aiDebugEl.hidden = true;

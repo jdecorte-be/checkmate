@@ -240,8 +240,8 @@ export default class ChessBoard {
     delete this.pieceEls[square];
     delete this.position[square];
     el.classList.add('fading');
-    el.addEventListener('transitionend', () => el.remove(), { once: true });
-    window.setTimeout(() => el.remove(), 300); // fallback if transitionend never fires
+    el.addEventListener('animationend', () => el.remove(), { once: true });
+    window.setTimeout(() => el.remove(), 450); // fallback if animationend never fires
   }
 
   // -- click-to-move -----------------------------------------------------

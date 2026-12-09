@@ -1,21 +1,28 @@
 :root {
   --board-size: 560px;
-  --light-square: #f3e4cf;
-  --dark-square: #ceb3a2;
-  --highlight-select: rgba(238, 255, 255, 0.85);
-  --highlight-move: rgba(20, 85, 30, 0.35);
-  --highlight-last-from: #fffcdd;
-  --highlight-last-to: #fff79b;
-  --highlight-check: #e70000;
+  --light-square: #d2cce7;
+  --dark-square: #ada1c9;
+  --highlight-select: rgba(94, 0, 255, 0.28);
+  --highlight-move: rgba(78, 0, 215, 0.32);
+  --highlight-last: rgba(179, 167, 255, 0.85);
+  --highlight-check: #ff4d31;
   --flip-duration: 200ms;
   --move-duration: 160ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --light-square: #b0a5cb;
+    --dark-square: #8472ac;
+    --highlight-last: rgba(159, 144, 255, 0.9);
+  }
 }
 
 .board {
   position: relative;
   width: var(--board-size);
   height: var(--board-size);
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+  border-radius: 10px;
   user-select: none;
   overflow: visible;
 }
@@ -36,18 +43,43 @@
   background-color: var(--dark-square);
 }
 
-.board .square.last-move-from {
-  background-color: var(--highlight-last-from);
+/* Round the board's outer corners; which squares sit there changes on flip. */
+.board .square[style*="left: 0%"][style*="top: 0%"] { border-top-left-radius: 10px; }
+.board .square[style*="left: 87.5%"][style*="top: 0%"] { border-top-right-radius: 10px; }
+.board .square[style*="left: 0%"][style*="top: 87.5%"] { border-bottom-left-radius: 10px; }
+.board .square[style*="left: 87.5%"][style*="top: 87.5%"] { border-bottom-right-radius: 10px; }
+
+/* Last move: the highlight pops in over the square, a little larger than it
+   ends up, then settles (the site's "square hold" replay effect). */
+.board .square.last-move-from::before,
+.board .square.last-move-to::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--highlight-last);
+  opacity: 0.82;
+  animation: square-hold-from 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.board .square.last-move-to {
-  background-color: var(--highlight-last-to);
+.board .square.last-move-to::before {
+  opacity: 0.95;
+  animation-name: square-hold-to;
+}
+
+@keyframes square-hold-from {
+  from { opacity: 0; transform: scale(1.06); }
+}
+
+@keyframes square-hold-to {
+  from { opacity: 0; transform: scale(1.1); }
 }
 
 .board .square.selected::after {
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: var(--highlight-select);
 }
 
@@ -55,22 +87,41 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    var(--highlight-select) 22%,
-    transparent 0,
-    var(--highlight-move) 0,
-    transparent 0
-  );
+  border-radius: inherit;
+  background: radial-gradient(var(--highlight-move) 19%, transparent 21%);
   cursor: pointer;
+}
+
+.board .square.move-dest:hover::after {
+  background: var(--highlight-select);
 }
 
 .board .square.in-check {
   background: radial-gradient(
     ellipse at center,
     var(--highlight-check) 0%,
-    rgba(231, 0, 0, 1) 25%,
-    rgba(169, 0, 0, 0) 89%
+    var(--highlight-check) 25%,
+    rgba(255, 77, 49, 0) 89%
   );
+}
+
+/* A ring and glow pulse out from the king in check. */
+.board .square.in-check::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--highlight-check);
+  box-shadow: 0 0 18px var(--highlight-check);
+  pointer-events: none;
+  animation: check-ring 1.4s ease-out infinite;
+}
+
+@keyframes check-ring {
+  0% { opacity: 0; transform: scale(0.92); }
+  28% { opacity: 0.82; transform: scale(1.08); }
+  84% { opacity: 0.4; transform: scale(1.26); }
+  100% { opacity: 0; transform: scale(1.38); }
 }
 
 .board .piece {
@@ -94,29 +145,61 @@
   pointer-events: none;
 }
 
+/* Captured pieces flash, blur and drift up as they vanish. */
 .board .piece.fading {
   z-index: 1;
-  opacity: 0;
-  transition: opacity var(--move-duration) ease;
+  pointer-events: none;
+  animation: capture-ghost 380ms ease-out forwards;
+}
+
+@keyframes capture-ghost {
+  from {
+    opacity: 0.65;
+    filter: blur(0.5px) brightness(1.5) saturate(0.1);
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    filter: blur(5px) brightness(2) saturate(0);
+    transform: translateY(-14%) scale(1.18);
+  }
+}
+
+.board .piece.dragging {
+  transform: scale(1.12);
+  filter: drop-shadow(0 6px 6px rgba(40, 0, 110, 0.3));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board .square::before,
+  .board .square::after,
+  .board .piece {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .board .piece.fading {
+    opacity: 0;
+  }
 }
 
 .board .square .coord {
   position: absolute;
-  font-size: 0.6rem;
-  font-weight: 600;
+  font-size: 0.62rem;
+  font-weight: 700;
   line-height: 1;
   pointer-events: none;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
 .board .square .coord-file {
-  right: 3px;
-  bottom: 2px;
+  right: 4px;
+  bottom: 3px;
 }
 
 .board .square .coord-rank {
-  left: 3px;
-  top: 2px;
+  left: 4px;
+  top: 3px;
 }
 
 .board .square.light .coord {
